@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notes-math-studio-v2';
+const CACHE_NAME = 'notes-math-studio-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,15 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then(r => {
+        if (r.ok) { const c = r.clone(); caches.open(CACHE_NAME).then(k => k.put(event.request, c)); }
+        return r;
+      }).catch(() => caches.match(event.request).then(m => m || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(cached => {
       const networkFetch = fetch(event.request).then(response => {
